@@ -9,6 +9,7 @@ import pandas as pd
 import torch
 import mlflow
 from fastapi import FastAPI
+from pydantic import BaseModel, Field
 
 # Configure deployment bundle location
 BUNDLE_DIR = Path(
@@ -59,3 +60,20 @@ app = FastAPI(
     description="Predict whether a flight delay exceeds 15 minutes.",
     version="1.0.0"
 )
+
+# Define expected flight input schema, None = None allows missing data
+class FlightInput(BaseModel):
+
+    adep: str
+    ades: str
+    route: str
+
+    typecode: str | None = None
+    model: str | None = None
+    icao_aircraft_class: str | None = None
+    icao_operator: str | None = None
+
+    source_year: int
+    source_month: int = Field(ge=1, le=12)
+    expected_duration_min: float = Field(gt=0)
+    day_of_week: int = Field(ge=0, le=6)
