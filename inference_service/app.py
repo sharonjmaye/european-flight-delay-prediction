@@ -77,3 +77,49 @@ class FlightInput(BaseModel):
     source_month: int = Field(ge=1, le=12)
     expected_duration_min: float = Field(gt=0)
     day_of_week: int = Field(ge=0, le=6)
+
+# Health check endpoint
+@app.get("/health")
+def health():
+    return {"status": "healthy"}
+
+# Model information endpoint
+@app.get("/model")
+def model_info():
+    return metadata
+
+# Prediction endpoint
+@app.post("/predict")
+def predict(flight: FlightInput):
+
+    # Convert request into a DataFrame - model_dump converts it to python dictionary, then its converted to single row Dataframe
+    flight_df = pd.DataFrame([flight.model_dump()])
+
+    # Convert missing values to NumPy NaN
+    flight_df = flight_df.replace({None: np.nan})
+
+    # Arrange features in expected order
+    flight_df = flight_df[input_features]
+
+    # Apply fitted preprocessing pipeline = transform 11 input features into 501 model features
+    processed = preprocessor.transform(flight_df)
+
+    # Convert processed features to PyTorch tensor
+    tensor = torch.from_numpy(
+        processed.toarray().astype(np.float32)
+    )
+
+    # Generate prediction score
+    with torch.no_grad():
+        logits = model(tensor)
+        score = torch.sigmoid(logits).item()
+
+    # Apply classification threshold
+    prediction = int(score >= threshold)
+
+    # Return prediction response
+    return {
+        "prediction_score": score,
+        "predicted_delay": prediction,
+        "classification_threshold": threshold
+    }
