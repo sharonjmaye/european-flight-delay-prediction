@@ -95,9 +95,6 @@ def predict(flight: FlightInput):
     # Convert request into a DataFrame - model_dump converts it to python dictionary, then its converted to single row Dataframe
     flight_df = pd.DataFrame([flight.model_dump()])
 
-    # Convert missing values to NumPy NaN
-    flight_df = flight_df.replace({None: np.nan})
-
     # Arrange features in expected order
     flight_df = flight_df[input_features]
 
