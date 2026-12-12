@@ -74,7 +74,7 @@ class FlightInput(BaseModel):
     icao_operator: str | None = None
 
     source_year: int
-    source_month: int = Field(ge=1, le=12)
+    source_month: str = Field(pattern=r"^\d{4}(0[1-9]|1[0-2])$")
     expected_duration_min: float = Field(gt=0)
     day_of_week: int = Field(ge=0, le=6)
 
