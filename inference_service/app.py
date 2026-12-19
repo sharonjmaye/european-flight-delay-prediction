@@ -120,3 +120,51 @@ def predict(flight: FlightInput):
         "predicted_delay": prediction,
         "classification_threshold": threshold
     }
+
+class BatchFlightInput(BaseModel):
+    flights: list[FlightInput] = Field(
+        min_length=1,
+        max_length=100
+    )
+
+
+@app.post("/predict_batch")
+def predict_batch(batch: BatchFlightInput):
+
+    flight_df = pd.DataFrame([
+        flight.model_dump()
+        for flight in batch.flights
+    ])
+
+    flight_df = flight_df[input_features]
+
+    processed = preprocessor.transform(flight_df)
+
+    tensor = torch.from_numpy(
+        processed.toarray().astype(np.float32)
+    )
+
+    with torch.no_grad():
+
+        logits = model(tensor)
+
+        scores = (
+            torch.sigmoid(logits)
+            .cpu()
+            .numpy()
+            .reshape(-1)
+        )
+
+    predictions = [
+        {
+            "prediction_score": float(score),
+            "predicted_delay": int(score >= threshold),
+            "classification_threshold": threshold
+        }
+        for score in scores
+    ]
+
+    return {
+        "batch_size": len(predictions),
+        "predictions": predictions
+    }
