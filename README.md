@@ -48,21 +48,36 @@ The target represents the dataset's estimated delay, rather than a verified dela
 Key repository components:
 
 ```text
-notebooks/                  Project notebooks 01–11
-pipeline/                   Data validation pipeline
-  flight_pipeline.py        Apache Beam validation and quarantine
-model_utils/                Shared model utilities
-  evaluation.py             Classification metrics
-  prediction.py             Model prediction helpers
-  tracking.py               MLflow database backup
-  training.py               Reusable MLP training
-inference_service/          Inference service implementation
-  app.py                    FastAPI endpoints and bundle loading
-  service_utils.py          Service startup and shutdown helpers
-  requirements.txt          Inference-specific dependencies
-requirements.txt            Project dependencies
-MODEL_CARD.md               Model configuration, results and limitations
-README.md                   Project setup and reproduction instructions
+notebooks/
+    Project notebooks 01–11
+
+pipeline/
+    flight_pipeline.py        Apache Beam validation and quarantine
+    tests/
+        test_pipeline.py      Automated data validation tests
+
+model_utils/
+    __init__.py
+    evaluation.py             Classification metrics
+    prediction.py             Model prediction helpers
+    tracking.py               MLflow database backup
+    training.py               Reusable MLP training
+
+inference_service/
+    __init__.py
+    app.py                    FastAPI endpoints and bundle loading
+    service_utils.py          Service startup and shutdown helpers
+    load_test_utils.py        Performance testing helpers
+    locustfile.py             Concurrent load testing
+    Dockerfile                Containerised inference service
+    requirements.txt          Inference-specific dependencies
+
+requirements.txt              Project dependencies
+SamplingAllocation.csv        Stratified sampling allocation
+MODEL_CARD.md                 Model configuration, results and limitations
+ProjectReport.docx            Final project report
+README.md                     Project setup and reproduction instructions
+.gitignore                    Git exclusion rules
 ```
 
 ## Environment Setup
@@ -262,9 +277,12 @@ The demonstration uses manual approval and service restarts, not automated produ
 
 ## Project Documentation
 
-- [Project Report](../../../Downloads/ProjectReport.docx): Detailed methodology, technical decisions, experimental results and evaluation.
-- [Model Card](../../../Downloads/MODEL_CARD.md): Model configuration, performance, intended use, deployment, continuous training, lifecycle decisions, limitations and reproducibility information.
-- [Requirements](../../../Downloads/requirements.txt): Python dependencies.
+- [Project Report](ProjectReport.docx): Detailed methodology,
+  technical decisions, experimental results and evaluation.
+- [Model Card](MODEL_CARD.md): Model configuration, performance,
+  intended use, deployment, continuous training, lifecycle
+  decisions, limitations and reproducibility information.
+- [Requirements](requirements.txt): Python dependencies.
 
 ## Author
 

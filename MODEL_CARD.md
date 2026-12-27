@@ -21,8 +21,7 @@ The original model (version 1) remains the registered champion following a contr
 
 ## Training Data
 
-The original dataset contains 100,000 European flight records from 2023–2025.
-
+The original modelling sample contains 100,000 European flight records from 2023–2025, selected from the full historical dataset.
 | Dataset | Records |
 |---|---:|
 | Training | 80,000 |
